@@ -16,30 +16,16 @@ def get_unknowns():
 
 UNKNOWNS = get_unknowns()
 
-VOICE_NAMES = [
-    "en-US-Wavenet-A",
-    "en-US-Wavenet-B",
-    "en-US-Wavenet-C",
-    "en-US-Wavenet-D",
-    "en-US-Wavenet-E",
-    "en-US-Wavenet-F",
-    "en-US-Wavenet-G",
-    "en-US-Wavenet-H",
-    "en-US-Wavenet-I",
-    "en-US-Wavenet-J",
-
-    "en-US-Standard-A",
-    "en-US-Standard-B",
-    "en-US-Standard-C",
-    "en-US-Standard-D",
-    "en-US-Standard-E",
-
-    "en-US-Neural2-A",
-    "en-US-Neural2-C",
-    "en-US-Neural2-D",
-    "en-US-Neural2-F",
-]
-
+def get_google_voices(client):
+    voices = client.list_voices()
+    english_voices = []
+    for voice in voices.voices:
+        for language_code in voice.language_codes:
+            if "en-" in language_code:
+                if 'Wavenet' in voice.name:
+                    english_voices.append(voice.name)
+                    break
+    return list(set(english_voices))
 
 VARIATIONS = [
     {"pitch": 0.0, "rate": 1.0},   
@@ -74,7 +60,7 @@ def synthesize_text(client, text, output_filename, name, pitch, rate):
     input_text = texttospeech.SynthesisInput(text=text)
 
     voice = texttospeech.VoiceSelectionParams(
-        language_code="en-US",
+        language_code="-".join(name.split("-")[:2]),
         name=name
     )
 
@@ -103,6 +89,8 @@ def main():
     except Exception as e:
         print(f"Authorization Exception:{e}")
         return
+    
+    VOICE_NAMES = get_google_voices(client)
 
     for word in KEYWORDS:
         print(f"Processing: {word}...")
@@ -125,8 +113,9 @@ def main():
     save_path = os.path.join(OUTPUT_FOLDER, "unknown")
     ensure_dir(save_path)
 
-    count = 0
+    
     for word in UNKNOWNS:
+        count = 0
         for voice in VOICE_NAMES[::3]:
             filename = f"{save_path}/{word}_{voice}_{count}.wav"
 
