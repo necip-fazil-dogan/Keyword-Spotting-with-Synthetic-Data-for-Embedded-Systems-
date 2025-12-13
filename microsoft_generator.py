@@ -94,7 +94,7 @@ def synthesize_and_save(voice, text, folder_name):
     headers = {
         "Ocp-Apim-Subscription-Key": SUBSCRIPTION_KEY,
         "Content-Type": "application/ssml+xml",
-        "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm",
+        "X-Microsoft-OutputFormat": "riff-16khz-16bit-mono-pcm",
         "User-Agent": "DatasetBuilder"
     }
 

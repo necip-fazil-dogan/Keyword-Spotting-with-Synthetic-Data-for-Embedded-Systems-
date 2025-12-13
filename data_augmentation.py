@@ -6,7 +6,7 @@ from audiomentations import Compose, AddGaussianNoise, TimeStretch, PitchShift, 
 from glob import glob
 
 
-INPUT_FOLDERS = ["dataset_synthetic", "amazon_synthetic"] 
+INPUT_FOLDERS = ["dataset_synthetic", "amazon_synthetic","microsoft_synthetic"] 
 OUTPUT_FOLDER = "augmented_data"
 
 TARGET_SR = 16000 
@@ -33,7 +33,7 @@ def pad_or_trim(audio, target_len):
         return np.pad(audio, (0, padding_len), 'constant')
 
 def process_files():
-    print("Data Augmentation ve Preprocessing")
+    print("Data Augmentation and Preprocessing")
     
     files = []
     for folder in INPUT_FOLDERS:
