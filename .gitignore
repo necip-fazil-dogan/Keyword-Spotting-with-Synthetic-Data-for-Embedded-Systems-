@@ -4,7 +4,7 @@ amazon_synthetic/
 google_synthetic/
 noises_synthetic/
 augmented_data/
-
+coqui_builtin_vctk/
 
 *.wav
 *.mp3
