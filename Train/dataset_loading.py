@@ -80,3 +80,8 @@ def get_dataloaders(data_path,batch_size=32,val_ratio=0.2):
     val_loader = DataLoader(val_data,batch_size=batch_size,shuffle=False,num_workers=0)
     
     return train_loader,val_loader
+
+def get_test_dataloaders(data_path,batch_size=32):
+    full_dataset = DatasetManager(data_path,subset="test")
+    test_loader = DataLoader(full_dataset,batch_size=batch_size,shuffle=False,num_workers=0)
+    return test_loader
