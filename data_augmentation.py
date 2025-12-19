@@ -6,7 +6,7 @@ from audiomentations import Compose, AddGaussianNoise, TimeStretch, PitchShift, 
 from glob import glob
 
 
-INPUT_FOLDERS = ["dataset_synthetic", "amazon_synthetic","microsoft_synthetic"] 
+INPUT_FOLDERS = ["dataset_synthetic", "amazon_synthetic","microsoft_synthetic","coqui_vctk_dataset"] 
 OUTPUT_FOLDER = "augmented_data"
 
 TARGET_SR = 16000 
