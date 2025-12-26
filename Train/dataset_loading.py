@@ -12,7 +12,7 @@ class DatasetManager(Dataset):
         self.data_path = data_path
         self.subset = subset
 
-        self.classes = [d for d in os.listdir(self.data_path) if os.path.isdir(os.path.join(self.data_path,d))]
+        self.classes = sorted([d for d in os.listdir(self.data_path) if os.path.isdir(os.path.join(self.data_path,d))])
         self.class_with_idx = {cls:i for i,cls in enumerate(self.classes)}
 
         self.audio_files = []
@@ -40,7 +40,7 @@ class DatasetManager(Dataset):
         try:
             audio_np, sr = sf.read(audio_path)
         except Exception as e:
-            return torch.zeros(1, 16000), label
+            return torch.zeros(1, 40, 101), label
         
         waveform = torch.from_numpy(audio_np).float()
         if waveform.dim() == 1:
@@ -51,6 +51,12 @@ class DatasetManager(Dataset):
         if sr != 16000:
                 resampler = torchaudio.transforms.Resample(sr, 16000)
                 waveform = resampler(waveform)
+        target_len = 16000
+        if waveform.size(1) > target_len:
+            waveform = waveform[:, :target_len]
+        elif waveform.size(1) < target_len:
+            padding = target_len - waveform.size(1)
+            waveform = torch.nn.functional.pad(waveform, (0, padding))
 
         mel_spec = self.mel_spectrogram(waveform)
         mel_spec_db = self.amplitude_to_db(mel_spec)
@@ -58,15 +64,13 @@ class DatasetManager(Dataset):
 
         return mel_spec_db, label
     
-def get_dataloaders(data_path,batch_size=32,val_ratio=0.2):
-    full_dataset = DatasetManager(data_path)
-    val_size = int(len(full_dataset) * val_ratio)
-    train_size = len(full_dataset) - val_size
+def get_dataloaders(train_path,val_path,batch_size=32,val_ratio=0.2):
+    train_dataset = DatasetManager(train_path)
+    val_dataset = DatasetManager(val_path)
 
-    train_data,val_data = random_split(full_dataset,[train_size,val_size])
+    val_dataset.class_with_idx = train_dataset.class_with_idx
 
-    train_indices = train_data.indices
-    train_labels = [full_dataset.audio_files[i][1] for i in train_indices]
+    train_labels = [f[1] for f in train_dataset.audio_files]
     class_counts = np.bincount(train_labels)
 
     class_weights = 1. / class_counts
@@ -76,8 +80,8 @@ def get_dataloaders(data_path,batch_size=32,val_ratio=0.2):
 
     sampler = WeightedRandomSampler(weights=sample_weights, num_samples=len(sample_weights), replacement=True)
     
-    train_loader = DataLoader(train_data,batch_size=batch_size,sampler=sampler,shuffle=False,num_workers=0)
-    val_loader = DataLoader(val_data,batch_size=batch_size,shuffle=False,num_workers=0)
+    train_loader = DataLoader(train_dataset,batch_size=batch_size,sampler=sampler,num_workers=0)
+    val_loader = DataLoader(val_dataset,batch_size=batch_size,shuffle=False,num_workers=0)
     
     return train_loader,val_loader
 

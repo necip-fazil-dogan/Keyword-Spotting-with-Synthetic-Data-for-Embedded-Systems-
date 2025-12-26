@@ -11,6 +11,7 @@ print(f"Device: {device}")
 # paths
 output_folder = "coqui_vctk_dataset"
 negatives_file = "hard_negatives.txt"
+pop_words = "pop_100.txt"
 
 # target keywords
 commands = ["backward", "forward", "left", "right", "stop"]
@@ -86,7 +87,7 @@ if __name__ == "__main__":
     print(f"Using all {len(selected_speakers)} speakers.")
 
     # load negative words
-    unknown_words = get_unknown_words(negatives_file)
+    unknown_words = get_unknown_words(negatives_file) + get_unknown_words(pop_words)
 
     # start generation loop
     for speaker in selected_speakers:

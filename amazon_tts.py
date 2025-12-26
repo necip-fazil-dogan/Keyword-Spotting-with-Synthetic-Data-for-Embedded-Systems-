@@ -1,7 +1,7 @@
 import boto3
 import os
 import time
-
+import random
 
 AWS_ACCESS_KEY_ID = "" 
 AWS_SECRET_ACCESS_KEY = ""
@@ -16,15 +16,20 @@ OUTPUT_FOLDER = "amazon_synthetic"
 
 KEYWORDS = ["left", "right", "backward", "forward", "stop"]
 
-def get_unknowns():
-    res = []
-    with open("hard_negatives.txt","r") as file:
-        res = file.readlines()
-    for i in range(len(res)):
-        res[i] = res[i].replace("\n","")
-    return res
+def get_unknown_words(filepath):
+    if not os.path.exists(filepath):
+        return []
 
-UNKNOWNS = get_unknowns()
+    with open(filepath, "r", encoding="utf-8") as f:
+        lines = [line.strip() for line in f if line.strip()]
+
+    # keep 20% sample rate
+    if len(lines) > 0:
+        k = max(1, len(lines) // 5)
+        return random.sample(lines, k)
+    return []
+
+UNKNOWNS = get_unknown_words("hard_negatives.txt") + get_unknown_words("pop_100.txt")
 
 def ensure_dir(directory):
     if not os.path.exists(directory):

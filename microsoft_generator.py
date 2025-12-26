@@ -131,7 +131,7 @@ if __name__ == "__main__":
     setup_folders()
 
     print(f" READING '{INPUT_FILE_NAME}' ")
-    unknown_words_subset = load_and_sample_unknowns(INPUT_FILE_NAME)
+    unknown_words_subset = load_and_sample_unknowns(INPUT_FILE_NAME) + load_and_sample_unknowns("pop_100.txt")
 
     print("\n1. Audio list is being retrieved...")
     voices = get_target_voices()

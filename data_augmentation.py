@@ -11,7 +11,7 @@ OUTPUT_FOLDER = "augmented_data"
 
 TARGET_SR = 16000 
 TARGET_LEN = 16000 
-AUGMENT_FACTOR = 15 
+AUGMENT_FACTOR = 30
 
 
 augmenter = Compose([
@@ -53,7 +53,7 @@ def process_files():
 
         try:
             audio, sr = librosa.load(file_path, sr=TARGET_SR, mono=True)
-            audio, _ = librosa.effects.trim(audio, top_db=20)
+            audio, _ = librosa.effects.trim(audio, top_db=30)
             audio_fixed = pad_or_trim(audio, TARGET_LEN)
 
             clean_name = f"{name_without_ext}_clean.wav"
