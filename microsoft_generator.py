@@ -5,7 +5,7 @@ import time
 import random
 
 # --- general settings ---
-SUBSCRIPTION_KEY = "A9PSY8NyZNQzxZ3Cqwmbrci2nJI4rcOXvWaFVicGPbuoqNVjCx6xJQQJ99BLAC5RqLJXJ3w3AAAYACOGIIRM"
+SUBSCRIPTION_KEY = ""
 REGION = "westeurope"
 
 MAIN_OUTPUT_FOLDER = "microsoft_synthetic"
